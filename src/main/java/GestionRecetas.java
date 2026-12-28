@@ -125,7 +125,6 @@ public class GestionRecetas {
     }
 
     public void buscarPorCategoria(Scanner sc,Session session){
-        Transaction tx=null;
         try{
             System.out.println("Indica a que categoria pertenece:\n" +
                     " 1-Entrante\n" +
@@ -143,6 +142,50 @@ public class GestionRecetas {
         }
     }
 
+     public void buscarPorDificultad(Scanner sc,Session session){
+        try{
+            System.out.println("Introduce la dificultad: ");
+            String dificultad= sc.nextLine().trim();
+            List<Receta>recetas= session.createQuery("FROM Receta r WHERE r.dificultad=:dificultad",Receta.class)
+                    .setParameter("dificultad",dificultad).getResultList();
+            for (Receta r :recetas){
+                System.out.println(r.toString());
+            }
+        }catch(Exception e){
+            System.out.println("Error al buscar la receta");
+        }
+     }
+    public void mostrarRecetasPortiempo(Scanner sc,Session session){
+        try{
+            List<Receta> recetas = session.createQuery("FROM Receta r ORDER BY r.tiempoPreparacion")
+                    .getResultList();
 
+            for (Receta receta : recetas) {
+                System.out.println(receta.toString());
+            }
+        }catch(Exception e){
+            System.out.println("Error al buscar la receta");
+        }
+    }
 
+    public void numeroRecetasPorCategoria(Scanner sc,Session session){
+        try{
+            List<Receta> recetas = session.createQuery("SELECT c.nombre,count(r) FROM Categoria c LEFT JOIN Receta r GROUP BY c.id,c.nombre ")
+                    .getResultList();
+
+            for (Receta receta : recetas) {
+                System.out.println(receta.toString());
+            }
+        }catch(Exception e){
+            System.out.println("Error al buscar la receta");
+        }
+    }
+
+    public void ActualizarTiempoPreparacion(){
+
+    }
+
+    public void eliminarRecetasPOrTiempo(){
+
+    }
 }

@@ -22,6 +22,9 @@ public class Main {
                 System.out.println("4. Añadir receta");
                 System.out.println("5. Modificar receta");
                 System.out.println("6. Eliminar receta");
+                System.out.println("7. Buscar por dificultad");
+                System.out.println("8. Mostrar recetas por tiempo de preparación");
+                System.out.println("9. Mostrar número de recetas por categoría");
                 System.out.println("0. Salir");
                 System.out.print("Elige una opción: ");
 
@@ -45,6 +48,15 @@ public class Main {
                             break;
                         case 6:
                             gc.eliminarReceta(sc, session);
+                            break;
+                        case 7:
+                            gc.buscarPorDificultad(sc, session);
+                            break;
+                        case 8:
+                            gc.mostrarRecetasPortiempo(sc, session);
+                            break;
+                        case 9:
+                            gc.numeroRecetasPorCategoria(sc, session);
                             break;
                         case 0:
                             salir = true;
