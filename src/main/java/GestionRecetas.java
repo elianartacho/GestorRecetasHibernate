@@ -1,5 +1,6 @@
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.hibernate.query.Query;
 
 import java.util.List;
 import java.util.Scanner;
@@ -168,24 +169,61 @@ public class GestionRecetas {
         }
     }
 
-    public void numeroRecetasPorCategoria(Scanner sc,Session session){
-        try{
-            List<Receta> recetas = session.createQuery("SELECT c.nombre,count(r) FROM Categoria c LEFT JOIN Receta r GROUP BY c.id,c.nombre ")
-                    .getResultList();
+    public void numeroRecetasPorCategoria(Scanner sc,Session session) {
+        try {
 
-            for (Receta receta : recetas) {
-                System.out.println(receta.toString());
+            Query<Object[]> query = session.createQuery("SELECT c.nombre,count(r) FROM Categoria c LEFT JOIN c.recetas r " +
+                    " GROUP BY c.nombre", Object[].class);
+
+            List<Object[]> resultados = query.getResultList();
+
+            for (Object[] fila : resultados) {
+                System.out.println(
+                        fila[0] + ": " + fila[1] + " recetas");
+
             }
-        }catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Error al buscar la receta");
         }
     }
 
-    public void ActualizarTiempoPreparacion(){
+    public void actualizarTiempoPreparacion(Scanner sc,Session session){
+        Transaction tx=null;
+        try{
+            System.out.println("Introduce la categoria que quieres actualizar");
+            int categoria=Integer.parseInt(sc.nextLine());
+            System.out.println("Introduce el nuevo tiempo de preparacion: ");
+            int tiempo=Integer.parseInt(sc.nextLine());
+            tx=session.beginTransaction();
+            Query<?> query = session.createQuery(
+                    "UPDATE Receta r SET tiempoPreparacion = :tiempo " +
+                            "WHERE r.categoria.id = :categoria").setParameter("tiempo",tiempo)
+                            .setParameter("categoria",categoria);
+
+            int registros = query.executeUpdate();
+            tx.commit();
+            System.out.println("Se han actualizado "+registros+" registros");
+        } catch (Exception e) {
+            tx.rollback();
+            System.out.println("Error al actualizar la receta"+e.getMessage());
+        }
 
     }
 
-    public void eliminarRecetasPOrTiempo(){
-
+    public void eliminarRecetasPorTiempo(Scanner sc, Session session){
+        Transaction tx= null;
+        try{
+            System.out.println("Indica el valor de tiempo a partir del cual quieres eliminar");
+            int tiempo=Integer.parseInt(sc.nextLine());
+            tx=session.beginTransaction();
+            Query<?>query=session.createQuery("DELETE Receta r WHERE r.tiempoPreparacion> :tiempo")
+                    .setParameter("tiempo",tiempo);
+            int registros=query.executeUpdate();
+            tx.commit();
+            System.out.println("Se ha eliminado "+ registros+ " registros");
+        } catch (Exception e) {
+            tx.rollback();
+            System.out.println("Error al eliminar el registro ");
+        }
     }
 }
